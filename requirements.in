@@ -1,0 +1,6 @@
+google-genai==3.12.0
+pandas
+pydantic
+python-dotenv
+pyyaml
+streamlit==1.69.0

@@ -1,0 +1,18 @@
+# Fictional example. Copy to company.yaml and edit.
+name: أكاديمية المثال
+
+# The agent must mention all of these where an item has company_intro: true.
+# keywords are used in offline mode only.
+intro_facts:
+  - label: اسم الشركة (أكاديمية المثال)
+    keywords: [أكاديمية المثال]
+  - label: خبرة 5 سنوات
+    keywords: [5 سنوات, خمس سنوات]
+  - label: المقر في مدينة النموذج
+    keywords: [مدينة النموذج]
+
+payment_methods: [بطاقة ائتمان, تحويل بنكي, تقسيط على 3 دفعات]
+
+# Any other statement that agents' claims can be checked against.
+facts:
+  - يمكن استرداد الرسوم كاملة قبل بدء الدورة بسبعة أيام

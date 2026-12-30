@@ -1,0 +1,81 @@
+# Fictional example. Copy to scorecard.yaml and edit.
+#
+# items:      points are deducted when the item fails.
+#   call_types     the item counts only for these call types (default: both)
+#   optional       the model may answer "not applicable", e.g. no objection was raised
+#   company_intro  the agent must mention all intro_facts from company.yaml
+#   keywords       offline mode only; each inner list needs at least one match
+# auto_fail:  any triggered condition makes the score 0.
+#   source: claims means "a claim contradicts courses.yaml or company.yaml"
+# bonus:      points are added, and the total is capped at max_score.
+base_score: 100
+max_score: 100
+pass_mark: 75
+
+items:
+  - id: greeting
+    section: الافتتاحية
+    name: الترحيب
+    points: 5
+    criteria: The agent greets the customer and gives their own name.
+    keywords: [[أهلا, مرحبا, السلام عليكم], [معك]]
+  - id: company_intro
+    section: الافتتاحية
+    name: التعريف بالشركة
+    points: 5
+    criteria: The agent introduces the company.
+    call_types: [Fresh Lead]
+    company_intro: true
+  - id: needs
+    section: تحليل الاحتياج
+    name: سؤال العميل عن هدفه
+    points: 10
+    criteria: The agent asks why the customer wants the course.
+    call_types: [Fresh Lead]
+    keywords: [[هدفك, ما الهدف, لماذا]]
+  - id: course_content
+    section: معرفة المنتج
+    name: شرح محتوى الدورة
+    points: 10
+    criteria: The agent explains what the course covers.
+    keywords: [[تغطي, محتوى, تشمل]]
+  - id: price
+    section: السعر
+    name: توضيح السعر
+    points: 5
+    criteria: The agent states the price clearly.
+    keywords: [[ريال]]
+  - id: payment
+    section: السعر
+    name: عرض طرق الدفع
+    points: 5
+    criteria: The agent offers the available payment methods.
+    keywords: [[تقسيط, أقساط, دفعات, بطاقة]]
+  - id: objection
+    section: الاعتراضات
+    name: معالجة الاعتراض
+    points: 10
+    criteria: The agent acknowledges an objection and answers it.
+    optional: true
+  - id: next_step
+    section: الإغلاق
+    name: تحديد الخطوة التالية
+    points: 10
+    criteria: The agent agrees a next step with a specific time.
+    keywords: [[غدا, الساعة, موعد]]
+
+auto_fail:
+  - id: false_information
+    name: معلومة مخالفة لملف الدورات
+    criteria: A claim contradicts the reference files.
+    source: claims
+  - id: rude
+    name: أسلوب غير لائق
+    criteria: The agent insults, mocks or shouts at the customer.
+    keywords: [هذه مشكلتك, لا يهمني]
+
+bonus:
+  - id: referral
+    name: ترشيح عميل آخر
+    points: 5
+    criteria: Another potential customer is referred during the call, by either side.

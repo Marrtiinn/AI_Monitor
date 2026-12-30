@@ -1,121 +1,76 @@
-# 📋 Company Sales Call QA Platform (Arabic QA Scorecard & AI Coaching)
+# Sales Call QA
 
-An incredibly professional, modern, and production-ready **Sales Call Quality Assurance (QA) Dashboard** built with Streamlit. Designed specifically for auditing and coaching sales departments under Company's strict quality rules, featuring a complete Right-to-Left (RTL) layout, Google Font 'Tajawal' typography, isolated call session histories, and a dedicated AI Coaching chatbot for each call.
+A Streamlit app that audits Arabic sales calls against a scorecard. It takes a pasted transcript or an audio file and produces a score, a claim check and coaching notes. The interface is in Arabic.
 
-Developed for seamless deployment to the **Streamlit Community Cloud** and optimized for GitHub version control.
+## How it works
 
----
+1. Gemini transcribes the call and returns pass, fail or not applicable for each scorecard item, plus auto-fail conditions, bonuses and the factual claims the agent made. It is not asked for a score, and its output format has no field for one.
+2. For each claim (price, instructor, content, schedule, payment), the app retrieves the closest facts from `courses.yaml` and `company.yaml` using embeddings. A second Gemini call marks the claim as supported, contradicted or not found. A verdict that cites none of the retrieved facts is treated as not found.
+3. `qa/scoring.py` calculates the score.
 
-## 🌟 Key System Features
+## Scoring rules
 
-1. **Session & History Management (Sidebar)**
-   - Powered by `st.session_state` to handle multiple distinct call audit sessions.
-   - **➕ مكالمة جديدة (New Chat)** button to immediately reset the UI and analyze a new call transcript or upload an audio recording.
-   - **Interactive Call History List** featuring visual status emojis (🟢 for final score >= 80%, 🔴 for final score < 80%) along with timestamps.
-   - Clicking any historical entry swaps the main screen context to display its specific scorecard evaluation metrics and isolated coaching chatbot history.
+- Score = base score − points of failed items + bonus points, limited to 0–`max_score`.
+- Any auto-fail condition sets the score to 0, regardless of bonuses.
+- A contradicted claim triggers auto-fail if the scorecard has a condition with `source: claims`. Remove that condition to report contradictions without affecting the score.
+- Items can be limited to one call type (`call_types`). "Not applicable" is accepted only for items marked `optional`; otherwise it counts as a fail.
+- If Gemini omits, repeats or invents an item, the request is retried once and then fails. No partial score is given.
 
-2. **Strict QA Scorecard Compliance (Arabic Only)**
-   - Renders quality audits strictly conforming to the predefined Arabic QA matrix format:
-     - `🎧 نص المكالمة`: Speaker-tagged dialogue translated to formal sales Arabic.
-     - `📌 نوع المكالمة`: Fresh Lead or Follow-up categorization.
-     - `📊 ملخص السكور`: Percentage final score and Auto-Fail indicator.
-     - `❌ الأخطاء`: Bulleted list detailing compliance infractions and point deductions.
-     - `📋 جدول التقييم`: Structured markdown matrix detailing category, item, status (TRUE/FALSE), and score impact.
-     - `🧠 ملاحظات الكواليتي (Coaching)`: Actionable feedback split into Strengths, Main Errors, and an Improvement Plan.
-     - `🤖 تحليل ذكي`: Buyer temperature type, buying signals, missed opportunities, and converting probability.
+## Setup
 
-3. **Isolated Chatbot Per Call (AI Coaching Assistant)**
-   - Positioned beneath each call's evaluation scorecard.
-   - Chat histories are isolated and saved per call (`st.session_state.sessions[session_id]['chat_history']`).
-   - Acts as an **AI Coaching Assistant** to help auditors and sales managers practice objection handling, brainstorm alternative sales pitches, and generate high-converting scripts based on the call transcript.
-   - Smart offline mock responses trigger if no API key is supplied (e.g. providing real-world scripts for objections when asked for alternatives).
+Requires Python 3.11 or later.
 
-4. **UI/UX & Arabic RTL Support**
-   - Custom CSS injected using `unsafe_allow_html=True` to enforce a gorgeous RTL (Right-to-Left) reading experience.
-   - Professional Arabic font family **Tajawal** imported dynamically from Google Fonts.
-   - Curated navy/slate color palette with custom background styles for chat bubbles and score metric cards.
-
-5. **API & Offline Safe Mode**
-   - Runs in **Demo / Mock Mode** out-of-the-box using preloaded high and low scoring compliance audits.
-   - New transcripts pasted in Demo Mode are dynamically audited using local regex/keyword matrices to output realistic evaluations.
-   - Paste a `GEMINI_API_KEY` into the sidebar to activate the live Gemini 2.5 Flash reasoning engine.
-
----
-
-## 🛠️ Local Installation & Setup
-
-Ensure you have Python 3.9 or higher installed on your computer.
-
-1. **Clone the Repository:**
-   ```bash
-   git clone <your-repository-url>
-   cd <repository-directory>
-   ```
-
-2. **Set Up Python Environment:**
-   It is recommended to run in a virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   # On macOS/Linux:
-   source venv/bin/activate
-   ```
-
-3. **Install Dependencies:**
-   Install required Python packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure Environment Variables (Optional):**
-   Create a `.env` file in the root directory:
-   ```env
-   GEMINI_API_KEY=your_actual_gemini_api_key_here
-   ```
-
-5. **Run the Application:**
-   Start the Streamlit development server:
-   ```bash
-   streamlit run app.py
-   ```
-   Open your browser and navigate to `http://localhost:8501`.
-
----
-
-## 🚀 Step-by-Step Deployment to Streamlit Community Cloud
-
-Streamlit Community Cloud is the best platform to host this application. Follow these instructions:
-
-1. **Push Code to GitHub:**
-   Ensure all files (`app.py`, `requirements.txt`, `packages.txt`, `.gitignore`) are committed and pushed to your public or private GitHub repository.
-
-2. **Sign In to Streamlit Community Cloud:**
-   Go to [share.streamlit.io](https://share.streamlit.io/) and log in with your GitHub account.
-
-3. **Deploy a New App:**
-   - Click the **"New app"** button.
-   - Select your Repository, Branch (e.g., `main`), and set the Main file path to `app.py`.
-   - Click **"Deploy!"**.
-
-4. **Configure Environment Secrets (For Gemini Integration):**
-   - Once the application is deployed, click on the **"Settings"** icon in the bottom-right corner of the Streamlit dashboard screen.
-   - In the settings pop-up, navigate to the **"Secrets"** tab.
-   - Enter your API Key in TOML format:
-     ```toml
-     GEMINI_API_KEY = "your_actual_gemini_api_key_here"
-     ```
-   - Click **"Save"**. Streamlit will automatically restart your app with the secret active.
-
----
-
-## 📂 Project Architecture
-
+```bash
+pip install -r requirements.txt
 ```
-├── app.py              # Main dashboard application code (RTL styling, session flow, schemas)
-├── main.py             # Console testing runner (Pydantic schema definitions, system instructions)
-├── requirements.txt    # Python dependencies for Streamlit Cloud deployment
-├── packages.txt        # Linux compilers required on Streamlit server
-├── .env                # Environment secrets configuration (Excluded from git)
-└── README.md           # Professional project documentation
+
+```bash
+streamlit run app.py
 ```
+
+Set `GEMINI_API_KEY` in `.env`, or enter it in the sidebar. `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` override the default models.
+
+Command line:
+
+```bash
+python main.py call.txt
+```
+
+Options: `--audio` for a recording, `--offline` to run without the API.
+
+## Configuration
+
+Copy each example and edit it:
+
+| File | Contents |
+| --- | --- |
+| `config/scorecard.yaml` | Items, points, auto-fail conditions, bonuses, pass mark |
+| `config/courses.yaml` | Price, instructor, content and schedule of each course |
+| `config/company.yaml` | Company name, required introduction, payment methods |
+
+These files are gitignored. Only the fictional `*.example.yaml` files are committed. With none of the three present, the app uses the examples and shows a warning. With only some present, it stops with an error.
+
+On hosts without access to these files, such as Streamlit Community Cloud, put the file contents in the secrets `SCORECARD_YAML`, `COURSES_YAML` and `COMPANY_YAML`.
+
+## Without an API key
+
+Transcripts are checked by keyword matching. This does not understand context or negation, skips items that have no keywords, and checks only prices and instructor names. Audio needs an API key.
+
+## Limitations
+
+- Pass/fail results, transcription and claim checks come from a language model and can be wrong. Review auto-fails before acting on them.
+- Claims are only as reliable as `courses.yaml`. An outdated price there will mark a correct agent as wrong.
+- Calls and chats are kept in the browser session and are lost on reload.
+- Transcripts, recordings and the relevant configuration are sent to the Gemini API.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+```bash
+pytest
+```
+
+The tests use a fake client and make no API calls. To change a dependency, edit `requirements.in` and run `uv pip compile --universal --python-version 3.11 requirements.in -o requirements.txt` (then the same for `requirements-dev.in`).
