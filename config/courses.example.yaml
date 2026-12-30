@@ -1,0 +1,29 @@
+# Fictional example. Copy to courses.yaml and edit.
+# Agents' claims are checked against this file, so keep it current.
+courses:
+  - name: أساسيات تحليل البيانات
+    aliases: [تحليل البيانات, Data Analysis]
+    price:
+      original: 2000
+      discounted: 1500
+      currency: ريال
+      notes: الخصم متاح عند التسجيل قبل بدء الدورة بأسبوعين
+    instructor:
+      name: د. سارة النموذجي
+      bio: مدربة تحليل بيانات
+    content: [تنظيف البيانات, الإحصاء الوصفي, لوحات المعلومات, مشروع تطبيقي]
+    tools: [Excel, Python]
+    duration: 6 أسابيع
+    format: عن بعد، جلسات مباشرة
+    certificate: شهادة حضور من أكاديمية المثال
+
+  - name: مبادئ إدارة المشاريع
+    aliases: [إدارة المشاريع, Project Management]
+    price:
+      original: 1800
+      currency: ريال
+    instructor:
+      name: م. عادل التجريبي
+    content: [تخطيط المشروع, إدارة المخاطر, إعداد الجدول الزمني]
+    duration: 4 أسابيع
+    format: حضوري

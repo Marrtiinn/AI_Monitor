@@ -1,0 +1,75 @@
+# Fictional calls shown in the app, with stored model output. Scores are not stored:
+# they are calculated from these results with scorecard.example.yaml.
+- name: مثال 1 - استفسار عن دورة تحليل البيانات
+  evaluation:
+    transcription: |-
+      الموظف: أهلاً بك، معك نورة من أكاديمية المثال، خبرتنا 5 سنوات ومقرنا في مدينة النموذج. وصلنا طلبك عن دورة تحليل البيانات.
+      العميل: نعم، أريد معرفة التفاصيل.
+      الموظف: الدورة تغطي تنظيف البيانات والإحصاء الوصفي ولوحات المعلومات، ومدتها 6 أسابيع عن بعد مع الدكتورة سارة النموذجي.
+      العميل: كم السعر؟
+      الموظف: السعر 2,000 ريال، وبعد الخصم 1,500 ريال، ويمكن التقسيط على 3 دفعات.
+      العميل: ممتاز، زميلي مهتم أيضاً وسأعطيك رقمه.
+      الموظف: شكراً لك. أتصل بك غداً الساعة 10 صباحاً لإتمام التسجيل.
+    call_type: Fresh Lead
+    items:
+      - {item_id: greeting, verdict: pass, evidence: "أهلاً بك، معك نورة"}
+      - {item_id: company_intro, verdict: pass, evidence: "ذكرت الاسم والخبرة والمقر"}
+      - {item_id: needs, verdict: fail, evidence: "لم تسأل عن هدف العميل من الدورة"}
+      - {item_id: course_content, verdict: pass, evidence: "الدورة تغطي تنظيف البيانات والإحصاء الوصفي"}
+      - {item_id: price, verdict: pass, evidence: "السعر 2,000 ريال، وبعد الخصم 1,500 ريال"}
+      - {item_id: payment, verdict: pass, evidence: "يمكن التقسيط على 3 دفعات"}
+      - {item_id: objection, verdict: not_applicable, evidence: "لم يعترض العميل"}
+      - {item_id: next_step, verdict: pass, evidence: "أتصل بك غداً الساعة 10 صباحاً"}
+    auto_fail:
+      - {condition_id: rude, triggered: false, evidence: ""}
+    bonus:
+      - {bonus_id: referral, achieved: true, initiated_by: client, evidence: "بمبادرة من العميل: زميلي مهتم أيضاً"}
+    claims:
+      - {type: price, course: أساسيات تحليل البيانات, statement: "سعر الدورة 2,000 ريال وبعد الخصم 1,500 ريال", quote: "السعر 2,000 ريال، وبعد الخصم 1,500 ريال"}
+      - {type: instructor, course: أساسيات تحليل البيانات, statement: "تقدم الدورة الدكتورة سارة النموذجي", quote: "مع الدكتورة سارة النموذجي"}
+    strengths: ["تعريف كامل بالشركة", "عرض السعر وطرق الدفع بوضوح"]
+    main_errors: ["عدم السؤال عن هدف العميل"]
+    improvement_plan: ["قبل عرض التفاصيل: ما الذي تريد تحقيقه من تعلم تحليل البيانات؟"]
+    client_type: ساخن
+    buying_signals: ["السؤال عن السعر", "ترشيح زميل"]
+    missed_opportunities: ["عرض تسجيل مشترك للعميل وزميله"]
+    closing_probability: 80%
+  verdicts:
+    - {verdict: supported, facts: ["السعر الأصلي 2000 ريال، السعر بعد الخصم 1500 ريال"], explanation: "مطابق لملف الدورات."}
+    - {verdict: supported, facts: ["المدرب د. سارة النموذجي"], explanation: "مطابق لملف الدورات."}
+
+- name: مثال 2 - سعر غير صحيح (رسوب تلقائي)
+  evaluation:
+    transcription: |-
+      الموظف: أهلاً، معك سامي. أتصل لمتابعة عرض دورة إدارة المشاريع.
+      العميل: نعم، كم السعر الآن؟
+      الموظف: السعر 1,200 ريال، والدورة تغطي تخطيط المشروع وإدارة المخاطر.
+      العميل: هل يمكن التقسيط؟
+      الموظف: لا، لا يوجد لدينا تقسيط.
+      العميل: سأفكر في الأمر.
+      الموظف: حسناً، مع السلامة.
+    call_type: Follow-up
+    items:
+      - {item_id: greeting, verdict: pass, evidence: "أهلاً، معك سامي"}
+      - {item_id: course_content, verdict: pass, evidence: "تغطي تخطيط المشروع وإدارة المخاطر"}
+      - {item_id: price, verdict: pass, evidence: "السعر 1,200 ريال"}
+      - {item_id: payment, verdict: fail, evidence: "لا يوجد لدينا تقسيط"}
+      - {item_id: objection, verdict: fail, evidence: "لم يعالج تردد العميل"}
+      - {item_id: next_step, verdict: fail, evidence: "انتهت المكالمة دون موعد"}
+    auto_fail:
+      - {condition_id: rude, triggered: false, evidence: ""}
+    bonus:
+      - {bonus_id: referral, achieved: false, initiated_by: none, evidence: ""}
+    claims:
+      - {type: price, course: مبادئ إدارة المشاريع, statement: "سعر دورة إدارة المشاريع 1,200 ريال", quote: "السعر 1,200 ريال"}
+      - {type: payment, course: "", statement: "لا تتوفر خدمة التقسيط", quote: "لا يوجد لدينا تقسيط"}
+    strengths: ["شرح محتوى الدورة"]
+    main_errors: ["ذكر سعر غير صحيح", "نفي توفر التقسيط", "إنهاء المكالمة دون موعد"]
+    improvement_plan: ["السعر 1,800 ريال ويمكن تقسيطه على 3 دفعات. هل أتصل بك غداً الساعة 11؟"]
+    client_type: متوسط
+    buying_signals: ["السؤال عن التقسيط"]
+    missed_opportunities: ["عرض التقسيط على 3 دفعات"]
+    closing_probability: 20%
+  verdicts:
+    - {verdict: contradicted, facts: ["السعر الأصلي 1800 ريال"], explanation: "السعر الصحيح 1,800 ريال."}
+    - {verdict: contradicted, facts: ["طرق الدفع المتاحة: بطاقة ائتمان، تحويل بنكي، تقسيط على 3 دفعات"], explanation: "التقسيط على 3 دفعات متاح."}
