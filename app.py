@@ -48,10 +48,6 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stHeader"], .stApp
     border-left: 1px solid #1e293b;
 }
 
-[data-testid="stSidebarNav"] {
-    display: none !important; /* Custom sidebar navigation structure */
-}
-
 /* Metrics and Cards Styling */
 .metric-box {
     background: linear-gradient(135deg, #1e293b, #0f172a);
@@ -80,21 +76,10 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stHeader"], .stApp
     text-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
 }
 
-/* Chat Input alignment */
-.stChatInputContainer {
-    direction: rtl !important;
-}
-
 .stChatInput textarea {
     text-align: right !important;
     direction: rtl !important;
     font-family: 'Tajawal', sans-serif !important;
-}
-
-/* Table Style Override for RTL */
-div[data-testid="stTable"] table {
-    direction: rtl !important;
-    text-align: right !important;
 }
 
 th, td {
@@ -107,11 +92,6 @@ button div p {
     direction: rtl !important;
 }
 
-/* Alerts */
-div[data-testid="stNotification"] {
-    direction: rtl !important;
-    text-align: right !important;
-}
 /* Keep Streamlit's icon font, which the font rules above would replace */
 [data-testid="stIconMaterial"], [data-testid="stSidebar"] [data-testid="stIconMaterial"] {
     font-family: 'Material Symbols Rounded' !important;
